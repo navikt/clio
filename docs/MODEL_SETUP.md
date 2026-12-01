@@ -155,9 +155,11 @@ curl -fsSL -o Resources/WhisperCppModels/ggml-nb-whisper-large-verbatim-q5_0.bin
 `Bundle.main.url(forResource:withExtension:subdirectory:"WhisperCppModels")`.
 
 **`whisper.xcframework`** — built from `ggml-org/whisper.cpp` source; see
-`Frameworks/README.md` for the exact build recipe (cmake configure/build,
+[`Frameworks/README.md`](../Frameworks/README.md) for the exact build recipe.
+Run `./scripts/build-whisper-framework.sh` from the repository root before
+building Clio in Xcode. The script handles cmake configure/build,
 manual dylib link, `xcodebuild -create-xcframework`, including how the
-dSYM is generated so App Store Connect symbol upload doesn't warn).
+dSYM is generated so App Store Connect symbol upload doesn't warn.
 
 ## 2. NbAiLab/nb-bert-base-ner (anonymization — BERT NER)
 

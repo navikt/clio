@@ -4,6 +4,18 @@ Utility scripts for development and CI/CD operations.
 
 ## Available Scripts
 
+### `build-whisper-framework.sh`
+
+Builds and installs the gitignored macOS arm64 Whisper framework required
+by Xcode, using the pinned upstream revision. Requires Xcode and CMake.
+Run from any directory:
+
+```bash
+./scripts/build-whisper-framework.sh
+```
+
+See [the framework setup guide](../Frameworks/README.md) for details.
+
 ### `verify-setup.sh`
 
 Verifies project setup is complete and working:

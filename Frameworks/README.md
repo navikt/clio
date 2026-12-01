@@ -19,6 +19,28 @@ also restricts itself to `arm64` only (see
 `EXCLUDED_ARCHS[sdk=macosx*] = x86_64` in `Clio.xcodeproj`), so this
 recipe replicates just the macOS-only portion of that script directly.
 
+## Recommended: build with the setup script
+
+From the repository root, with Xcode and CMake installed:
+
+```bash
+./scripts/build-whisper-framework.sh
+```
+
+This builds the pinned revision above, generates the module map and bundle
+metadata, embeds the Metal shaders, and installs the framework with its
+dSYM at `Frameworks/whisper.xcframework`. No existing framework is needed.
+Source and intermediate build products are cached under `.build/whisper-cpp`.
+The script refuses to overwrite an existing framework or modified source.
+
+Run this before building Clio in Xcode after a fresh clone. The framework
+remains gitignored; pulling the repository does not install it. GGML model
+weights are a separate prerequisite described in
+[`docs/MODEL_SETUP.md`](../docs/MODEL_SETUP.md#1c-nb-whisper-ggml-weights--whisperxcframework-transcription--whispercpp).
+
+The manual steps below describe the same build process; use the script as
+the complete reference for generated module-map and Info.plist contents.
+
 ## 1. Clone and build the static libraries
 
 ```bash
@@ -30,7 +52,11 @@ brew install cmake   # if not already installed
 
 cmake -B build-macos -G Xcode \
   -DCMAKE_OSX_ARCHITECTURES=arm64 \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
+  -DBUILD_SHARED_LIBS=OFF \
+  -DGGML_METAL_EMBED_LIBRARY=ON \
   -DWHISPER_BUILD_EXAMPLES=OFF \
+  -DWHISPER_BUILD_SERVER=OFF \
   -DWHISPER_BUILD_TESTS=OFF
 
 # Debug config lacks debug symbols in this project's generated Xcode
@@ -87,10 +113,8 @@ cp /tmp/whisper.cpp/include/whisper.h \
    /tmp/whisper.cpp/include/parakeet.h \
    /tmp/whisper.cpp/ggml/include/*.h \
    /tmp/whisper_build/whisper.framework/Versions/A/Headers/
-# module.modulemap (Modules/) and Info.plist (Resources/) — see the
-# existing Frameworks/whisper.xcframework/macos-arm64/whisper.framework
-# tree for the exact expected content/structure if rebuilding from
-# scratch and this framework is not available as a reference.
+# Generate Modules/module.modulemap and Resources/Info.plist using the
+# complete definitions in scripts/build-whisper-framework.sh.
 
 ln -s A /tmp/whisper_build/whisper.framework/Versions/Current
 ln -s Versions/Current/Headers /tmp/whisper_build/whisper.framework/Headers
